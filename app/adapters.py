@@ -104,10 +104,16 @@ class Notifier:
         if self.settings.dry_run:
             logger.info("dry_run_telegram", text=text)
             return
+        if not self.settings.telegram_bot_token or not self.settings.telegram_chat_id:
+            logger.warning("telegram_skipped_unconfigured")
+            return
         send_telegram(text, self.settings)
 
     def _plane(self, payload: dict, event_key: str) -> None:
         if self.settings.dry_run:
             logger.info("dry_run_plane", event_key=event_key)
+            return
+        if not self.settings.plane_api_key or not self.settings.plane_project_id:
+            logger.warning("plane_skipped_unconfigured")
             return
         create_plane_issue(payload, event_key, self.settings)
