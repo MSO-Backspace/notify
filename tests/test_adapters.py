@@ -1,4 +1,4 @@
-"""Ненастроенные Telegram/Plane не должны валить событие в ретраи."""
+"""Ненастроенный Plane не должен валить событие в ретраи."""
 
 from types import SimpleNamespace
 
@@ -25,13 +25,10 @@ def test_unconfigured_channels_are_skipped_not_failed():
         dry_run=False,
         smtp_host="127.0.0.1",
         smtp_port=1,  # недоступен: email обязан упасть, но каналы пропустятся
-        telegram_bot_token="",
-        telegram_chat_id="",
         plane_api_key="",
         plane_project_id="",
     )
     notifier = Notifier(settings)
     # без dry_run email реально пойдёт в SMTP и упадёт — это ожидаемо,
-    # поэтому проверяем только необязательные каналы.
-    notifier._telegram(_event().payload)
+    # поэтому проверяем только необязательный канал Plane.
     notifier._plane(_event().payload, "application-abc123")

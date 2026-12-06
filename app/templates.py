@@ -32,15 +32,6 @@ def confirmation_email(payload: dict, public_url: str) -> tuple[str, str]:
     return subject, body
 
 
-def internal_telegram(payload: dict) -> str:
-    direction = DIRECTION_TITLES.get(payload.get("direction", ""), payload.get("direction", "?"))
-    return (
-        "Новая заявка в BackSpace\n"
-        f"{payload.get('full_name')} · курс {payload.get('course')} · {direction}\n"
-        f"{payload.get('telegram') or '—'} · {payload.get('email')}"
-    )
-
-
 def plane_issue(payload: dict) -> tuple[str, str]:
     direction = DIRECTION_TITLES.get(payload.get("direction", ""), payload.get("direction", "?"))
     title = f"Заявка: {payload.get('full_name')} ({direction})"

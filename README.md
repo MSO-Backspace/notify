@@ -1,12 +1,12 @@
 # notify — BackSpace outbox worker
 
-Читает таблицу `outbox` (её пишет `api`), рассылает письма кандидатам и уведомления комсоставу. Контракт: `infra/docs/specs/notify.md`.
+Читает таблицу `outbox` (её пишет `api`), шлёт письма кандидатам и заводит issue в Plane. Контракт: `infra/docs/specs/notify.md`.
 
 ## Как работает
 
 1. Каждые `POLL_INTERVAL_SECONDS` берёт до `BATCH_SIZE` событий `pending` с `next_attempt_at <= now` (`FOR UPDATE SKIP LOCKED` на Postgres).
-2. Обрабатывает: письмо кандидату → уведомление в Telegram → issue в Plane (idempotent по `external_id`).
-3. Успех → `status=done`. Ошибка → `attempts+1` и backoff 10с/1м/5м/30м/2ч/6ч/12ч/24ч; после 8 попыток → `dead` + алерт в Telegram.
+2. Обрабатывает: письмо кандидату → issue в Plane (idempotent по `external_id`).
+3. Успех → `status=done`. Ошибка → `attempts+1` и backoff 10с/1м/5м/30м/2ч/6ч/12ч/24ч; после 8 попыток → `dead`.
 
 ## Локально
 
@@ -27,7 +27,6 @@ uv run uvicorn app.main:app --port 8001
 | `DRY_RUN` | `1` — не отправлять наружу, только лог |
 | `SMTP_HOST`/`SMTP_PORT` | `127.0.0.1:2525` (ssh-туннель до postfix на VPS) |
 | `SMTP_FROM` | `noreply@backspace-msu.ru` |
-| `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` | уведомления комсоставу |
 | `PLANE_BASE_URL`/`PLANE_WORKSPACE_SLUG`/`PLANE_PROJECT_ID`/`PLANE_API_KEY` | issue по каждой заявке |
 
 ## Важное

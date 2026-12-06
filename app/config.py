@@ -17,9 +17,6 @@ class Settings(BaseSettings):
     smtp_from: str = "noreply@backspace-msu.ru"
     smtp_timeout: int = 10
 
-    telegram_bot_token: str = ""
-    telegram_chat_id: str = ""
-
     plane_base_url: str = ""
     plane_workspace_slug: str = "backspace-ks"
     plane_project_id: str = ""

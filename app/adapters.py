@@ -5,7 +5,7 @@ import httpx
 import structlog
 
 from .config import Settings, get_settings
-from .templates import confirmation_email, internal_telegram, plane_issue
+from .templates import confirmation_email, plane_issue
 
 logger = structlog.get_logger()
 
@@ -27,21 +27,6 @@ def send_email(to: str, subject: str, body: str, settings: Settings) -> None:
             smtp.send_message(message)
     except (OSError, smtplib.SMTPException) as exc:
         raise AdapterError(f"smtp: {exc}") from exc
-
-
-def send_telegram(text: str, settings: Settings) -> None:
-    if not settings.telegram_bot_token or not settings.telegram_chat_id:
-        raise AdapterError("telegram не настроен: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID")
-    url = f"https://api.telegram.org/bot{settings.telegram_bot_token}/sendMessage"
-    try:
-        response = httpx.post(
-            url,
-            json={"chat_id": settings.telegram_chat_id, "text": text},
-            timeout=10,
-        )
-        response.raise_for_status()
-    except httpx.HTTPError as exc:
-        raise AdapterError(f"telegram: {exc}") from exc
 
 
 def create_plane_issue(payload: dict, event_key: str, settings: Settings) -> None:
@@ -84,7 +69,6 @@ class Notifier:
         payload = event.payload
         if event.topic == "application_created":
             self._email(payload)
-            self._telegram(payload)
             self._plane(payload, f"application-{payload.get('application_id')}")
             return
         if event.topic == "confirmation_email":
@@ -98,16 +82,6 @@ class Notifier:
             logger.info("dry_run_email", to=payload.get("email"), subject=subject)
             return
         send_email(payload["email"], subject, body, self.settings)
-
-    def _telegram(self, payload: dict) -> None:
-        text = internal_telegram(payload)
-        if self.settings.dry_run:
-            logger.info("dry_run_telegram", text=text)
-            return
-        if not self.settings.telegram_bot_token or not self.settings.telegram_chat_id:
-            logger.warning("telegram_skipped_unconfigured")
-            return
-        send_telegram(text, self.settings)
 
     def _plane(self, payload: dict, event_key: str) -> None:
         if self.settings.dry_run:
