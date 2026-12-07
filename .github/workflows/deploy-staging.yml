@@ -25,6 +25,7 @@ jobs:
           PORT: ${{ secrets.STAGING_SSH_PORT }}
         run: |
           install -m 600 /dev/stdin /tmp/deploy_key <<<"$SSH_KEY"
+          mkdir -p ~/.ssh
           ssh-keyscan -p "${PORT:-2232}" "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
           rsync -az --delete -e "ssh -i /tmp/deploy_key -p ${PORT:-2232} -o IdentitiesOnly=yes"             --exclude .git --exclude .venv --exclude node_modules             --exclude __pycache__ --exclude .pytest_cache --exclude dist             ./ "deploy@${HOST}:/opt/backspace/staging/src/notify/"
           ssh -i /tmp/deploy_key -p "${PORT:-2232}" -o IdentitiesOnly=yes "deploy@${HOST}"             "sudo /opt/backspace/shared/infra/scripts/deploy.sh staging local"
