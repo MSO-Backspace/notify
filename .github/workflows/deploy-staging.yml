@@ -7,8 +7,11 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.STAGING_HOST }}
     steps:
       - name: SSH deploy to LXC
+        if: env.HOST != ''
         env:
           SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
           HOST: ${{ secrets.STAGING_HOST }}
@@ -19,3 +22,6 @@ jobs:
           ssh -i /tmp/deploy_key -p "${PORT:-2232}" -o StrictHostKeyChecking=accept-new \
             -o IdentitiesOnly=yes "deploy@${HOST}" \
             "GHCR_TOKEN='${GHCR_TOKEN}' GHCR_USER='${{ github.actor }}' /opt/backspace/shared/infra/scripts/deploy.sh staging sha-${{ github.sha }}"
+      - name: Секреты не настроены
+        if: env.HOST == ''
+        run: echo "STAGING_HOST не задан — деплой пропущен (CI зелёный)."
